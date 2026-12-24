@@ -1,0 +1,92 @@
+name: Build unsigned LinkUp IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      output_name:
+        description: "IPA file name (letters, digits, dot, dash, underscore)"
+        required: true
+        default: "LinkUp"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: linkup-ipa
+  cancel-in-progress: false
+
+jobs:
+  build-ipa:
+    name: Build unsigned LinkUp IPA on macOS
+    runs-on: macos-15
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Build and package unsigned IPA
+        env:
+          OUTPUT_NAME: ${{ inputs.output_name }}
+        run: |
+          set -euo pipefail
+          SAFE_NAME="$(printf '%s' "${OUTPUT_NAME:-LinkUp}" | tr -cd 'A-Za-z0-9._-' | cut -c1-60)"
+          if [[ -z "$SAFE_NAME" ]]; then SAFE_NAME="LinkUp"; fi
+
+          DERIVED="$RUNNER_TEMP/iq-derived"
+          rm -rf "$DERIVED" dist
+          mkdir -p dist/Payload
+
+          xcodebuild \
+            -project ios/LinkUp.xcodeproj \
+            -scheme LinkUp \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath "$DERIVED" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            DEVELOPMENT_TEAM="" \
+            build
+
+          APP_PATH="$(find "$DERIVED/Build/Products/Release-iphoneos" -maxdepth 1 -type d -name 'LinkUp.app' -print -quit)"
+          if [[ -z "$APP_PATH" || ! -d "$APP_PATH" ]]; then
+            echo "::error::Build completed without producing LinkUp.app"
+            exit 1
+          fi
+
+          cp -R "$APP_PATH" dist/Payload/
+          (
+            cd dist
+            zip -qry "${SAFE_NAME}-unsigned.ipa" Payload
+          )
+
+          ls -lh "dist/${SAFE_NAME}-unsigned.ipa"
+          shasum -a 256 "dist/${SAFE_NAME}-unsigned.ipa" | tee "dist/${SAFE_NAME}-unsigned.ipa.sha256"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LinkUp-unsigned-ipa
+          path: |
+            dist/*.ipa
+            dist/*.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="coco-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" dist/*.ipa dist/*.sha256 \
+            --title "IQ Overdrive unsigned IPA #${GITHUB_RUN_NUMBER}" \
+            --notes "LinkUp is a minimal white AI assistant for iPhone. This unsigned IPA was built from ${{ github.sha }} by GitHub Actions. Sign it with your own Apple ID using Sideloadly or AltStore before installing." \
+            --prerelease

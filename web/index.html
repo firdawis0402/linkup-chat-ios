@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#f7f8f6">
+  <title>LinkUp · 好友、聊天、朋友圈与联机</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="authView" class="auth-view">
+    <div class="auth-card">
+      <div class="brand-mark">L</div>
+      <h1>LinkUp</h1>
+      <p>和朋友聊天、分享生活、视频通话、一起玩游戏。</p>
+      <label>手机号<input id="phoneInput" type="tel" inputmode="tel" placeholder="例如 13800138000"></label>
+      <div class="code-row"><label>验证码<input id="codeInput" type="text" inputmode="numeric" maxlength="6" placeholder="6 位验证码"></label><button id="sendCodeBtn" class="btn ghost">获取验证码</button></div>
+      <p id="devCode" class="dev-code hidden"></p>
+      <label>昵称（首次注册）<input id="nameInput" type="text" maxlength="24" placeholder="朋友会看到这个名字"></label>
+      <button id="loginBtn" class="btn primary block">登录 / 注册</button>
+      <p class="auth-note">开发模式会直接显示测试验证码；正式短信需配置服务商。</p>
+    </div>
+  </div>
+
+  <div id="appView" class="app-view hidden">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark small">L</div><div><b>LinkUp</b><small id="onlineText">连接中…</small></div></div>
+      <button id="topMe" class="avatar-btn">我</button>
+    </header>
+    <main id="page" class="page"></main>
+    <nav class="tabbar">
+      <button data-tab="chats" class="active"><i>◉</i><span>聊天</span></button>
+      <button data-tab="contacts"><i>♧</i><span>好友</span></button>
+      <button data-tab="moments"><i>◎</i><span>朋友圈</span></button>
+      <button data-tab="play"><i>▷</i><span>联机</span></button>
+      <button data-tab="me"><i>◌</i><span>我</span></button>
+    </nav>
+  </div>
+
+  <div id="chatPanel" class="overlay hidden">
+    <section class="chat-panel">
+      <header><button id="chatBack" class="icon-btn">‹</button><div class="chat-who"><b id="chatName"></b><small id="chatStatus"></small></div><button id="videoBtn" class="icon-btn" title="视频通话">▣</button></header>
+      <div id="messages" class="messages"></div>
+      <div class="msg-compose"><textarea id="msgInput" rows="1" placeholder="发消息…"></textarea><button id="msgSend" class="btn primary">发送</button></div>
+    </section>
+  </div>
+
+  <div id="callModal" class="overlay dark hidden">
+    <section class="call-box">
+      <div class="video-wrap"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay playsinline muted></video><div id="remoteLabel" class="video-label">正在接通…</div></div>
+      <div class="call-actions"><button id="callHangup" class="btn danger">挂断</button></div>
+    </section>
+  </div>
+
+  <div id="incomingCall" class="overlay hidden">
+    <section class="dialog"><div class="brand-mark">▣</div><h2 id="incomingCallTitle">视频来电</h2><p>好友想和你视频通话</p><div class="dialog-actions"><button id="callReject" class="btn ghost">拒绝</button><button id="callAccept" class="btn primary">接听</button></div></section>
+  </div>
+
+  <div id="gameModal" class="overlay hidden">
+    <section class="game-box"><header><b id="gameTitle">井字棋</b><button id="gameClose" class="icon-btn">×</button></header><p id="gameStatus">等待连接…</p><div id="gameBoard" class="game-board"></div></section>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
