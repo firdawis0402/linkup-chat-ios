@@ -12,14 +12,11 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: linkup-ipa
-  cancel-in-progress: false
 
 jobs:
   build-ipa:
     name: Build unsigned LinkUp IPA on macOS
-    runs-on: macos-13
+    runs-on: macos-14
     timeout-minutes: 25
 
     steps:
