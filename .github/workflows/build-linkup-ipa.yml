@@ -1,4 +1,4 @@
-# LinkUp build workflow v3 macos-14
+# LinkUp build workflow v4 macos-26
 name: Build unsigned LinkUp IPA
 
 on:
@@ -17,7 +17,7 @@ permissions:
 jobs:
   build-ipa:
     name: Build unsigned LinkUp IPA on macOS
-    runs-on: macos-14
+    runs-on: macos-26
     timeout-minutes: 25
 
     steps:
